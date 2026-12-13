@@ -1,2 +1,2 @@
 # Hackclub-dashboard
-A simple and unified hack club dashboard
+A simple and unified Hack Club dashboard.
