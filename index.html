@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Home</title>
+
+</head>
+
+<script type="module">
+    const reponse = await fetch("/ongoing_events");
+    const programmes = await reponse.json();
+    for (const programme of programmes){
+        const a_to_add = document.createElement("a");
+        a_to_add.textContent = programme.name;
+        a_to_add.href = programme.website;
+        document.body.append(a_to_add);
+    }
+</script>
+
+<body>
+    <h1>Home page</h1>
+</body>
+</html>
