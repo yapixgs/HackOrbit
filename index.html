@@ -9,15 +9,24 @@
 <script type="module">
     const reponse = await fetch("/ongoing_events");
     const programmes = await reponse.json();
+    const liste = document.querySelector("ul");
+    if (programmes.length === 0) {
+        const no_event = document.createElement("h2");
+        no_event.append("No event ongoing")
+        document.body.append(no_event)
+    }
     for (const programme of programmes){
         const a_to_add = document.createElement("a");
         a_to_add.textContent = programme.name;
         a_to_add.href = programme.website;
-        document.body.append(a_to_add);
+        const li = document.createElement("li");
+        li.append(a_to_add)
+        liste.append(li)
     }
 </script>
 
 <body>
     <h1>Home page</h1>
+    <ul></ul>
 </body>
 </html>
