@@ -7,24 +7,47 @@
 </head>
 
 <script type="module">
-    const reponse = await fetch("/ongoing_events");
-    const programmes = await reponse.json();
     const liste = document.querySelector("ul");
-    if (programmes.length === 0) {
-        const no_event = document.createElement("h2");
-        no_event.append("No event ongoing")
-        document.body.append(no_event)
+
+    function displayError(message) {
+        const message_erreur = document.createElement("h2")
+        console.error(message)
+        message_erreur.append(message)
+        document.body.append(message_erreur)
     }
-    for (const programme of programmes){
-        const a_to_add = document.createElement("a");
-        a_to_add.textContent = programme.name;
-        a_to_add.href = programme.website;
-        const li = document.createElement("li");
-        li.append(a_to_add)
-        const date = new Date(programme.deadline);
-        const format_date = date.toLocaleDateString("fr-FR")
-        li.append(" - Ends on ", format_date)
-        liste.append(li)
+
+    const message_erreur = document.createElement("h2");
+    try {
+        const reponse = await fetch("/ongoing_events");
+        if (!reponse.ok) {
+            displayError("Event catalogue temporarily unavailable")
+        } else {
+            const programmes = await reponse.json();
+            if (programmes.length === 0) {
+                message_erreur.append("No event ongoing")
+                document.body.append(message_erreur)
+            }
+            for (const programme of programmes) {
+                const a_to_add = document.createElement("a");
+                a_to_add.textContent = programme.name;
+                a_to_add.href = programme.website;
+                const li = document.createElement("li");
+                li.append(a_to_add)
+                const date = new Date(programme.deadline);
+                const format_date = date.toLocaleDateString("fr-FR")
+                li.append(" - Ends on ", format_date)
+                liste.append(li)
+            }
+        }
+    } catch (error) {
+        console.error(error)
+        if (error instanceof SyntaxError) {
+            displayError("Invalid data received from the server")
+        } else if (error instanceof TypeError) {
+            displayError("Unable to connect to the server")
+        } else {
+            displayError("An unexpected error occurred")
+        }
     }
 </script>
 

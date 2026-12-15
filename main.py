@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from catalog import get_catalogue
 from fastapi.responses import FileResponse
 
@@ -10,4 +10,12 @@ def main_page():
 
 @app.get("/ongoing_events")
 def site_get_catalogue():
-    return get_catalogue()
+    catalogue = get_catalogue()
+
+    if catalogue is None:
+        raise HTTPException(
+            status_code=503,
+            detail="Event catalogue temporarily unavailable"
+        )
+
+    return catalogue

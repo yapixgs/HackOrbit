@@ -2,7 +2,10 @@ from datetime import *
 import httpx
 
 def get_catalogue():
-    data = httpx.get("https://raw.githubusercontent.com/hackclub/YSWS-Catalog/main/api.json").json()
+    try :
+        data = httpx.get("https://raw.githubusercontent.com/hackclub/YSWS-Catalog/main/api.json").json()
+    except httpx.RequestError :
+        return None
     events_ongoing = []
 
     for event in data["limitedTime"]:
