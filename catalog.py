@@ -10,9 +10,13 @@ def get_catalogue():
             try :
                 deadline = datetime.fromisoformat(event["deadline"])
                 if deadline.tzinfo is not None and datetime.now(timezone.utc) <= deadline:
-                    to_add = {"name" : event["name"], "website" : event["website"]}
+                    to_add = {"name" : event["name"], "website" : event["website"], "deadline" : deadline}
                     events_ongoing.append(to_add)
             except ValueError:
                 pass
+
+    def date_events(event):
+        return event["deadline"]
+    events_ongoing.sort(key=date_events)
 
     return events_ongoing

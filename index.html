@@ -21,6 +21,9 @@
         a_to_add.href = programme.website;
         const li = document.createElement("li");
         li.append(a_to_add)
+        const date = new Date(programme.deadline);
+        const format_date = date.toLocaleDateString("fr-FR")
+        li.append(" - Ends on ", format_date)
         liste.append(li)
     }
 </script>
