@@ -9,7 +9,15 @@ a {
 }
 ul {
     list-style: none;
+    padding: 0;
 }
 h1 {
     text-align: center;
+}
+li {
+    background-color: #1e1e26;
+    padding: 20px;
+    margin: 15px;
+    border: 1px solid #333340;
+    border-radius: 12px;
 }
