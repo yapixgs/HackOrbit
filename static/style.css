@@ -1,10 +1,18 @@
+:root {
+    --background-color: #121217;
+    --card-color: #1e1e26;
+    --text-color: white;
+    --accent-color: #ec3750;
+    --border-color: #333340;
+    --transition-duration: 0.2s;
+}
 body {
-    background-color: #121217;
-    color: white;
+    background-color: var(--background-color);
+    color: var(--text-color);
     font-family: "DejaVu Serif", serif;
 }
 a {
-    color: #ec3750;
+    color: var(--accent-color);
     text-decoration: none;
 }
 ul {
@@ -18,15 +26,15 @@ h1 {
     text-align: center;
 }
 li {
-    background-color: #1e1e26;
+    background-color: var(--card-color);
     padding: 20px;
-    border: 1px solid #333340;
+    border: 1px solid var(--border-color);
     border-radius: 12px;
     box-shadow: 0 4px 10px 0 rgba(0, 0, 0, 0.30);
-    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    transition: transform var(--transition-duration) ease, border-color var(--transition-duration) ease, box-shadow var(--transition-duration) ease;
 }
 li:hover {
     transform: translateY(-5px);
-    border-color: #ec3750;
+    border-color: var(--accent-color);
     box-shadow: 0 8px 20px 0 rgba(236, 55, 80, 0.25);
 }
