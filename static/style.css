@@ -1,0 +1,15 @@
+body {
+    background-color: #121217;
+    color: white;
+    font-family: "DejaVu Serif", serif;
+}
+a {
+    color: #ec3750;
+    text-decoration: none;
+}
+ul {
+    list-style: none;
+}
+h1 {
+    text-align: center;
+}
