@@ -11,43 +11,50 @@
     const liste = document.querySelector("ul");
 
     function displayError(message) {
-        const message_erreur = document.createElement("h2")
-        console.error(message)
-        message_erreur.append(message)
-        document.body.append(message_erreur)
+        const message_erreur = document.createElement("h2");
+        console.error(message);
+        message_erreur.append(message);
+        document.body.append(message_erreur);
     }
 
     const message_erreur = document.createElement("h2");
     try {
         const reponse = await fetch("/ongoing_events");
         if (!reponse.ok) {
-            displayError("Event catalogue temporarily unavailable")
+            displayError("Event catalogue temporarily unavailable");
         } else {
             const programmes = await reponse.json();
             if (programmes.length === 0) {
-                message_erreur.append("No event ongoing")
-                document.body.append(message_erreur)
+                message_erreur.append("No event ongoing");
+                document.body.append(message_erreur);
             }
             for (const programme of programmes) {
-                const a_to_add = document.createElement("a");
-                a_to_add.textContent = programme.name;
-                a_to_add.href = programme.website;
-                const li = document.createElement("li");
-                li.append(a_to_add)
+                const event_name = document.createElement("h2");
+                event_name.classList.add("event-title");
+                event_name.textContent = programme.name;
                 const date = new Date(programme.deadline);
-                const format_date = date.toLocaleDateString("fr-FR")
-                li.append(" - Ends on ", format_date)
-                liste.append(li)
+                const format_date = date.toLocaleDateString("fr-FR");
+                const event_deadline = document.createElement("p");
+                event_deadline.classList.add("event-deadline");
+                event_deadline.textContent = "Ends on "+format_date;
+                const event_link = document.createElement("a");
+                event_link.classList.add("event-link");
+                event_link.textContent = "Visit website";
+                event_link.href = programme.website;
+                const li = document.createElement("li");
+                li.classList.add("event-card");
+                li.append(event_name, event_deadline, event_link);
+                liste.append(li);
             }
         }
     } catch (error) {
-        console.error(error)
+        console.error(error);
         if (error instanceof SyntaxError) {
-            displayError("Invalid data received from the server")
+            displayError("Invalid data received from the server");
         } else if (error instanceof TypeError) {
-            displayError("Unable to connect to the server")
+            displayError("Unable to connect to the server");
         } else {
-            displayError("An unexpected error occurred")
+            displayError("An unexpected error occurred");
         }
     }
 </script>
