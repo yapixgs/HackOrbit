@@ -22,4 +22,11 @@ li {
     padding: 20px;
     border: 1px solid #333340;
     border-radius: 12px;
+    box-shadow: 0 4px 10px 0 rgba(0, 0, 0, 0.30);
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+li:hover {
+    transform: translateY(-5px);
+    border-color: #ec3750;
+    box-shadow: 0 8px 20px 0 rgba(236, 55, 80, 0.25);
 }
