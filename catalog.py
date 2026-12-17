@@ -1,6 +1,18 @@
 from datetime import *
 import httpx
 
+def format_event(event, category, end_date=None):
+    event_info = {"name" : event["name"],
+                  "description" : event.get("description"),
+                  "website" : event.get("website"),
+                  "deadline" : end_date,
+                  "status" : event.get("status"),
+                  "category" : category,
+                  "slack" : event.get("slack"),
+                  "slackChannel" : event.get("slackChannel")
+    }
+    return event_info
+
 def get_catalogue():
     try :
         data = httpx.get("https://raw.githubusercontent.com/hackclub/YSWS-Catalog/main/api.json").json()
@@ -14,13 +26,11 @@ def get_catalogue():
             try :
                 deadline = datetime.fromisoformat(event["deadline"])
                 if deadline.tzinfo is not None and datetime.now(timezone.utc) <= deadline:
-                    to_add = {"name" : event["name"], "website" : event["website"], "deadline" : deadline}
-                    events_ongoing.append(to_add)
+                    events_ongoing.append(format_event(event, "limitedTime", deadline))
             except ValueError:
                 pass
-        elif event.get("deadline") is None and event["status"] == "active" :
-            to_add_without_deadline = {"name" : event["name"], "website" : event["website"], "deadline" : None}
-            events_without_deadline.append(to_add_without_deadline)
+        elif event.get("deadline") is None and event.get("status") == "active" :
+            events_without_deadline.append(format_event(event, "limitedTime"))
 
     def date_events(sort_event):
         return sort_event["deadline"]
@@ -29,9 +39,8 @@ def get_catalogue():
     events_ongoing.extend(events_without_deadline)
 
     for event in data["indefinite"]:
-        if event["status"] == "active":
-            to_add = {"name" : event["name"], "website" : event["website"], "deadline" : None}
-            events_ongoing.append(to_add)
+        if event.get("status") == "active":
+            events_ongoing.append(format_event(event, "indefinite"))
 
 
     return events_ongoing
