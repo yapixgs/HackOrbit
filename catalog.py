@@ -22,4 +22,10 @@ def get_catalogue():
         return event["deadline"]
     events_ongoing.sort(key=date_events)
 
+    for event in data["indefinite"]:
+        if event["status"] == "active":
+            to_add = {"name" : event["name"], "website" : event["website"], "deadline" : None}
+            events_ongoing.append(to_add)
+
+
     return events_ongoing

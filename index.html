@@ -32,11 +32,16 @@
                 const event_name = document.createElement("h2");
                 event_name.classList.add("event-title");
                 event_name.textContent = programme.name;
-                const date = new Date(programme.deadline);
-                const format_date = date.toLocaleDateString("fr-FR");
                 const event_deadline = document.createElement("p");
                 event_deadline.classList.add("event-deadline");
-                event_deadline.textContent = "Ends on "+format_date;
+                if (programme.deadline != null) {
+                    const date = new Date(programme.deadline);
+                    const format_date = date.toLocaleDateString("fr-FR");
+                    event_deadline.textContent = "Ends on "+format_date;
+                }
+                else {
+                    event_deadline.textContent = "No deadline";
+                }
                 const event_link = document.createElement("a");
                 event_link.classList.add("event-link");
                 event_link.textContent = "Visit website";
