@@ -8,7 +8,7 @@
 </head>
 
 <script type="module">
-    const liste = document.querySelector("ul");
+    const list = document.querySelector("ul");
 
     function displayError(message) {
         const message_erreur = document.createElement("h2");
@@ -49,7 +49,7 @@
                 const li = document.createElement("li");
                 li.classList.add("event-card");
                 li.append(event_name, event_deadline, event_link);
-                liste.append(li);
+                list.append(li);
             }
         }
     } catch (error) {
