@@ -11,8 +11,8 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 def main_page():
     return FileResponse("index.html")
 
-@app.get("/ongoing_events")
-def site_get_catalogue():
+@app.get("/events")
+def get_events():
     catalogue = get_catalogue()
 
     if catalogue is None:

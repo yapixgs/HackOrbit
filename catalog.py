@@ -1,6 +1,8 @@
 from datetime import *
 import httpx
 
+ALLOWED_STATUSES = ("active", "upcoming")
+
 def format_event(event, category, end_date=None):
     event_info = {"name" : event["name"],
                   "description" : event.get("description"),
@@ -18,29 +20,33 @@ def get_catalogue():
         data = httpx.get("https://raw.githubusercontent.com/hackclub/YSWS-Catalog/main/api.json").json()
     except httpx.RequestError :
         return None
-    events_ongoing = []
+
+    events = []
     events_without_deadline = []
 
     for event in data["limitedTime"]:
+        if event.get("status") not in ALLOWED_STATUSES:
+            continue
         if isinstance(event.get("deadline"), str) :
             try :
                 deadline = datetime.fromisoformat(event["deadline"])
                 if deadline.tzinfo is not None and datetime.now(timezone.utc) <= deadline:
-                    events_ongoing.append(format_event(event, "limitedTime", deadline))
+                    events.append(format_event(event, "limitedTime", deadline))
             except ValueError:
                 pass
-        elif event.get("deadline") is None and event.get("status") == "active" :
+        elif event.get("deadline") is None :
             events_without_deadline.append(format_event(event, "limitedTime"))
 
     def date_events(sort_event):
         return sort_event["deadline"]
-    events_ongoing.sort(key=date_events)
+    events.sort(key=date_events)
 
-    events_ongoing.extend(events_without_deadline)
+    events.extend(events_without_deadline)
 
     for event in data["indefinite"]:
-        if event.get("status") == "active":
-            events_ongoing.append(format_event(event, "indefinite"))
+        if event.get("status") not in ALLOWED_STATUSES:
+            continue
+        events.append(format_event(event, "indefinite"))
 
 
-    return events_ongoing
+    return events

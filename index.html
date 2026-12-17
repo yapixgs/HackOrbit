@@ -19,13 +19,13 @@
 
     const message_erreur = document.createElement("h2");
     try {
-        const reponse = await fetch("/ongoing_events");
+        const reponse = await fetch("/events");
         if (!reponse.ok) {
             displayError("Event catalogue temporarily unavailable");
         } else {
             const programmes = await reponse.json();
             if (programmes.length === 0) {
-                message_erreur.append("No event ongoing");
+                message_erreur.append("No event avaible");
                 document.body.append(message_erreur);
             }
             for (const programme of programmes) {
