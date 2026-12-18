@@ -1,4 +1,5 @@
 from datetime import *
+
 import httpx
 
 ALLOWED_STATUSES = ("active", "upcoming")
@@ -15,6 +16,22 @@ def format_event(event, category, end_date=None):
     }
     return event_info
 
+def parse_deadline(deadline):
+    try:
+        format_date = datetime.fromisoformat(deadline)
+    except ValueError:
+        try:
+            format_date = datetime.strptime(deadline, "%Y-%m-%d")
+        except ValueError:
+            return None
+    if "T" not in deadline:
+        format_date = format_date.replace(hour=23, minute=59, second=59)
+    if format_date.tzinfo is None:
+        final_date = format_date.replace(tzinfo=timezone.utc)
+    else:
+        final_date = format_date.astimezone(timezone.utc)
+    return final_date
+
 def get_catalogue():
     try :
         data = httpx.get("https://raw.githubusercontent.com/hackclub/YSWS-Catalog/main/api.json").json()
@@ -28,12 +45,9 @@ def get_catalogue():
         if event.get("status") not in ALLOWED_STATUSES:
             continue
         if isinstance(event.get("deadline"), str) :
-            try :
-                deadline = datetime.fromisoformat(event["deadline"])
-                if deadline.tzinfo is not None and datetime.now(timezone.utc) <= deadline:
-                    events.append(format_event(event, "limitedTime", deadline))
-            except ValueError:
-                pass
+            deadline_parse = parse_deadline(event.get("deadline"))
+            if deadline_parse is not None and datetime.now(timezone.utc) <= deadline_parse:
+                events.append(format_event(event, "limitedTime", deadline_parse))
         elif event.get("deadline") is None :
             events_without_deadline.append(format_event(event, "limitedTime"))
 
