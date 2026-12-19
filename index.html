@@ -25,7 +25,7 @@
         } else {
             const programmes = await reponse.json();
             if (programmes.length === 0) {
-                message_erreur.append("No event avaible");
+                message_erreur.append("No event available");
                 document.body.append(message_erreur);
             }
             for (const programme of programmes) {
@@ -34,8 +34,8 @@
                 event_name.textContent = programme.name;
                 const event_deadline = document.createElement("p");
                 event_deadline.classList.add("event-deadline");
-                if (programme.deadline != null) {
-                    const date = new Date(programme.deadline);
+                if (programme.end_date != null) {
+                    const date = new Date(programme.end_date);
                     const format_date = date.toLocaleDateString("fr-FR");
                     event_deadline.textContent = "Ends on "+format_date;
                 }
@@ -44,8 +44,13 @@
                 }
                 const event_link = document.createElement("a");
                 event_link.classList.add("event-link");
-                event_link.textContent = "Visit website";
-                event_link.href = programme.website;
+                if (programme.url == null) {
+                    event_link.textContent = "No website"
+                }
+                else {
+                    event_link.textContent = "Visit website";
+                    event_link.href = programme.url;
+                }
                 const li = document.createElement("li");
                 li.classList.add("event-card");
                 li.append(event_name, event_deadline, event_link);

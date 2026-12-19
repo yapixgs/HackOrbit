@@ -2,7 +2,7 @@ from datetime import *
 
 import httpx
 
-ALLOWED_STATUSES = ("active", "upcoming")
+ALLOWED_STATUSES = ("ongoing", "upcoming")
 YSWS_CATALOG_URL = "https://raw.githubusercontent.com/hackclub/YSWS-Catalog/main/api.json"
 HACKCLUB_EVENT_URL = "https://hackclub.com/api/v1/events"
 STATUS_MAPPING = {
@@ -75,18 +75,6 @@ def format_legacy_event(event):
     }
     return formatted_legacy_event
 
-def format_event(event, category, end_date=None):
-    event_info = {"name" : event["name"],
-                  "description" : event.get("description"),
-                  "website" : event.get("website"),
-                  "deadline" : end_date,
-                  "status" : event.get("status"),
-                  "category" : category,
-                  "slack" : event.get("slack"),
-                  "slackChannel" : event.get("slackChannel")
-    }
-    return event_info
-
 def remove_duplicate_events(events):
     seen = set()
     unique_events = []
@@ -97,6 +85,15 @@ def remove_duplicate_events(events):
         seen.add(normalized_event_name)
         unique_events.append(event)
     return unique_events
+
+def filter_events(events):
+    filtered_events = []
+    now = datetime.now(timezone.utc)
+    for event in events:
+        if event["status"] in ALLOWED_STATUSES:
+            if event["end_date"] is None or now <= event["end_date"]:
+                filtered_events.append(event)
+    return filtered_events
 
 def get_all_events():
     official_data = fetch_catalogue(HACKCLUB_EVENT_URL)
@@ -115,33 +112,14 @@ def get_all_events():
     return events
 
 def get_catalogue():
-    data = fetch_catalogue(YSWS_CATALOG_URL)
+    data = get_all_events()
     if data is None:
         return None
-
-    events = []
-    events_without_deadline = []
-
-    for event in data["limitedTime"]:
-        if event.get("status") not in ALLOWED_STATUSES:
-            continue
-        if isinstance(event.get("deadline"), str) :
-            deadline_parse = format_date(event.get("deadline"))
-            if deadline_parse is not None and datetime.now(timezone.utc) <= deadline_parse:
-                events.append(format_event(event, "limitedTime", deadline_parse))
-        elif event.get("deadline") is None :
-            events_without_deadline.append(format_event(event, "limitedTime"))
-
+    data = remove_duplicate_events(data)
+    events = filter_events(data)
     def date_events(sort_event):
-        return sort_event["deadline"]
+        if sort_event["end_date"] is None:
+            return datetime.max.replace(tzinfo=timezone.utc)
+        return sort_event["end_date"]
     events.sort(key=date_events)
-
-    events.extend(events_without_deadline)
-
-    for event in data["indefinite"]:
-        if event.get("status") not in ALLOWED_STATUSES:
-            continue
-        events.append(format_event(event, "indefinite"))
-
-
     return events
