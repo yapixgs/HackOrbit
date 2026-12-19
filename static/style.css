@@ -47,10 +47,18 @@ h1 {
     box-shadow: 0 8px 20px 0 rgba(236, 55, 80, 0.25);
 }
 
+.event-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
 .event-title {
     font-size: 22px;
     color: var(--text-color);
-    margin: 0 0 10px 0;
+    margin: 0;
 }
 
 .event-status {
@@ -58,9 +66,9 @@ h1 {
     font-weight: bold;
     padding: 4px 10px;
     border-radius: 20px;
-    margin-bottom: 14px;
     align-self: flex-start;
     text-transform: capitalize;
+    flex-shrink: 0;
 }
 
 .status-ongoing {

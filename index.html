@@ -33,14 +33,17 @@
                 month: "2-digit",
                 day: "2-digit",
                 timeZone: "UTC"
-            }
+            };
             for (const programme of programmes) {
+                const event_header = document.createElement("div");
+                event_header.classList.add("event-header");
                 const event_name = document.createElement("h2");
                 event_name.classList.add("event-title");
                 event_name.textContent = programme.name;
-                const event_status = document.createElement("span")
-                event_status.classList.add("event-status", `status-${programme.status}`)
-                event_status.textContent = programme.status
+                const event_status = document.createElement("span");
+                event_status.classList.add("event-status", `status-${programme.status}`);
+                event_status.textContent = programme.status;
+                event_header.append(event_name, event_status);
                 const event_description = document.createElement("p");
                 event_description.classList.add("event-description");
                 event_description.textContent = programme.description ?? "No description available";
@@ -65,7 +68,7 @@
                 }
                 const li = document.createElement("li");
                 li.classList.add("event-card");
-                li.append(event_name, event_status, event_description, event_deadline, event_link);
+                li.append(event_header, event_description, event_deadline, event_link);
                 list.append(li);
             }
         }
