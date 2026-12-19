@@ -38,6 +38,9 @@
                 const event_name = document.createElement("h2");
                 event_name.classList.add("event-title");
                 event_name.textContent = programme.name;
+                const event_description = document.createElement("p");
+                event_description.classList.add("event-description");
+                event_description.textContent = programme.description ?? "No description available";
                 const event_deadline = document.createElement("p");
                 event_deadline.classList.add("event-deadline");
                 if (programme.end_date != null) {
@@ -59,7 +62,7 @@
                 }
                 const li = document.createElement("li");
                 li.classList.add("event-card");
-                li.append(event_name, event_deadline, event_link);
+                li.append(event_name, event_description, event_deadline, event_link);
                 list.append(li);
             }
         }
