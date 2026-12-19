@@ -28,6 +28,12 @@
                 message_erreur.append("No event available");
                 document.body.append(message_erreur);
             }
+            const date_display_options = {
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit",
+                timeZone: "UTC"
+            }
             for (const programme of programmes) {
                 const event_name = document.createElement("h2");
                 event_name.classList.add("event-title");
@@ -36,7 +42,7 @@
                 event_deadline.classList.add("event-deadline");
                 if (programme.end_date != null) {
                     const date = new Date(programme.end_date);
-                    const format_date = date.toLocaleDateString("fr-FR");
+                    const format_date = date.toLocaleDateString("fr-FR", date_display_options);
                     event_deadline.textContent = "Ends on "+format_date;
                 }
                 else {
@@ -45,7 +51,7 @@
                 const event_link = document.createElement("a");
                 event_link.classList.add("event-link");
                 if (programme.url == null) {
-                    event_link.textContent = "No website"
+                    event_link.textContent = "No website";
                 }
                 else {
                     event_link.textContent = "Visit website";
