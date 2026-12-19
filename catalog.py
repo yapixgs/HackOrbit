@@ -38,7 +38,7 @@ def fetch_catalogue(url):
         return None
 
 def format_official_event(event):
-    formatted_event = {
+    formatted_official_event = {
         "id": event.get("id"),
         "slug": event.get("slug"),
         "name": event.get("name"),
@@ -54,7 +54,26 @@ def format_official_event(event):
         "logo_url": event.get("logoUrl"),
         "source": "official",
     }
-    return formatted_event
+    return formatted_official_event
+
+def format_legacy_event(event):
+    formatted_legacy_event = {
+        "id": None,
+        "slug": None,
+        "name": event.get("name"),
+        "description": event.get("description"),
+        "url": event.get("website"),
+        "start_date": None,
+        "end_date": format_date(event.get("deadline")),
+        "status": STATUS_MAPPING.get(event.get("status"), "unknown"),
+        "format": None,
+        "project_types": [],
+        "slack_url": event.get("slack"),
+        "slack_channel": event.get("slackChannel").removeprefix("#") if event.get("slackChannel") else None,
+        "logo_url": None,
+        "source": "legacy",
+    }
+    return formatted_legacy_event
 
 def format_event(event, category, end_date=None):
     event_info = {"name" : event["name"],
