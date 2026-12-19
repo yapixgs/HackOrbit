@@ -87,6 +87,21 @@ def format_event(event, category, end_date=None):
     }
     return event_info
 
+def get_all_events():
+    official_data = fetch_catalogue(HACKCLUB_EVENT_URL)
+    legacy_data = fetch_catalogue(YSWS_CATALOG_URL)
+    if official_data is None and legacy_data is None:
+        return None
+    events = []
+    if official_data is not None:
+        official_data = [format_official_event(event) for event in official_data["data"]]
+        events.extend(official_data)
+    if legacy_data is not None:
+        limited_time_events = [format_legacy_event(event) for event in legacy_data["limitedTime"]]
+        indefinite_events = [format_legacy_event(event) for event in legacy_data["indefinite"]]
+        events.extend(limited_time_events)
+        events.extend(indefinite_events)
+    return events
 
 
 def get_catalogue():
