@@ -87,6 +87,17 @@ def format_event(event, category, end_date=None):
     }
     return event_info
 
+def remove_duplicate_events(events):
+    seen = set()
+    unique_events = []
+    for event in events:
+        normalized_event_name = event["name"].strip().casefold()
+        if normalized_event_name in seen:
+            continue
+        seen.add(normalized_event_name)
+        unique_events.append(event)
+    return unique_events
+
 def get_all_events():
     official_data = fetch_catalogue(HACKCLUB_EVENT_URL)
     legacy_data = fetch_catalogue(YSWS_CATALOG_URL)
@@ -102,7 +113,6 @@ def get_all_events():
         events.extend(limited_time_events)
         events.extend(indefinite_events)
     return events
-
 
 def get_catalogue():
     data = fetch_catalogue(YSWS_CATALOG_URL)
