@@ -3,6 +3,58 @@ from datetime import *
 import httpx
 
 ALLOWED_STATUSES = ("active", "upcoming")
+YSWS_CATALOG_URL = "https://raw.githubusercontent.com/hackclub/YSWS-Catalog/main/api.json"
+HACKCLUB_EVENT_URL = "https://hackclub.com/api/v1/events"
+STATUS_MAPPING = {
+    "active" : "ongoing",
+    "upcoming" : "upcoming",
+    "ended" : "ended",
+}
+
+def format_date(date_to_parse, end_of_day=True):
+    if not isinstance(date_to_parse, str):
+        return None
+    try:
+        formatted_date = datetime.fromisoformat(date_to_parse)
+    except ValueError:
+        try:
+            formatted_date = datetime.strptime(date_to_parse, "%Y-%m-%d")
+        except ValueError:
+            return None
+    if "T" not in date_to_parse and end_of_day:
+        formatted_date = formatted_date.replace(hour=23, minute=59, second=59)
+    if formatted_date.tzinfo is None:
+        final_date = formatted_date.replace(tzinfo=timezone.utc)
+    else:
+        final_date = formatted_date.astimezone(timezone.utc)
+    return final_date
+
+def fetch_catalogue(url):
+    try:
+        response = httpx.get(url, timeout=10)
+        response.raise_for_status()
+        return response.json()
+    except (httpx.HTTPError, ValueError):
+        return None
+
+def format_official_event(event):
+    formatted_event = {
+        "id": event.get("id"),
+        "slug": event.get("slug"),
+        "name": event.get("name"),
+        "description": event.get("description"),
+        "url": event.get("url"),
+        "start_date": format_date(event.get("startDate"), end_of_day=False),
+        "end_date": format_date(event.get("endDate")),
+        "status": event.get("status"),
+        "format": event.get("format"),
+        "project_types": event.get("projectTypes"),
+        "slack_url": event.get("slackUrl"),
+        "slack_channel": event.get("slackChannel"),
+        "logo_url": event.get("logoUrl"),
+        "source": "official",
+    }
+    return formatted_event
 
 def format_event(event, category, end_date=None):
     event_info = {"name" : event["name"],
@@ -16,26 +68,11 @@ def format_event(event, category, end_date=None):
     }
     return event_info
 
-def parse_deadline(deadline):
-    try:
-        format_date = datetime.fromisoformat(deadline)
-    except ValueError:
-        try:
-            format_date = datetime.strptime(deadline, "%Y-%m-%d")
-        except ValueError:
-            return None
-    if "T" not in deadline:
-        format_date = format_date.replace(hour=23, minute=59, second=59)
-    if format_date.tzinfo is None:
-        final_date = format_date.replace(tzinfo=timezone.utc)
-    else:
-        final_date = format_date.astimezone(timezone.utc)
-    return final_date
+
 
 def get_catalogue():
-    try :
-        data = httpx.get("https://raw.githubusercontent.com/hackclub/YSWS-Catalog/main/api.json").json()
-    except httpx.RequestError :
+    data = fetch_catalogue(YSWS_CATALOG_URL)
+    if data is None:
         return None
 
     events = []
@@ -45,7 +82,7 @@ def get_catalogue():
         if event.get("status") not in ALLOWED_STATUSES:
             continue
         if isinstance(event.get("deadline"), str) :
-            deadline_parse = parse_deadline(event.get("deadline"))
+            deadline_parse = format_date(event.get("deadline"))
             if deadline_parse is not None and datetime.now(timezone.utc) <= deadline_parse:
                 events.append(format_event(event, "limitedTime", deadline_parse))
         elif event.get("deadline") is None :
