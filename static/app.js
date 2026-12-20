@@ -1,0 +1,101 @@
+const list = document.querySelector("ul");
+
+function displayError(message) {
+    const message_erreur = document.createElement("h2");
+    console.error(message);
+    message_erreur.append(message);
+    document.body.append(message_erreur);
+}
+
+const message_erreur = document.createElement("h2");
+try {
+    const reponse = await fetch("/events");
+    if (!reponse.ok) {
+        displayError("Event catalogue temporarily unavailable");
+    } else {
+        const programmes = await reponse.json();
+        if (programmes.length === 0) {
+            message_erreur.append("No event available");
+            document.body.append(message_erreur);
+        }
+        const date_display_options = {
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            timeZone: "UTC"
+        };
+        for (const programme of programmes) {
+            const event_header = document.createElement("div");
+            event_header.classList.add("event-header");
+            const event_identity = document.createElement("div");
+            event_identity.classList.add("event-identity");
+            if (programme.logo_url != null) {
+                const event_logo = document.createElement("img");
+                event_logo.addEventListener("error", function() {
+                    event_logo.remove();
+                });
+                event_logo.classList.add("event-logo");
+                event_logo.src = programme.logo_url;
+                event_logo.alt = "";
+                event_identity.append(event_logo);
+            }
+            const event_name = document.createElement("h2");
+            event_name.classList.add("event-title");
+            event_name.textContent = programme.name;
+            event_identity.append(event_name);
+            const event_status = document.createElement("span");
+            event_status.classList.add("event-status", `status-${programme.status}`);
+            event_status.textContent = programme.status;
+            event_header.append(event_identity, event_status);
+            const event_description = document.createElement("p");
+            event_description.classList.add("event-description");
+            event_description.textContent = programme.description ?? "No description available";
+            const event_deadline = document.createElement("p");
+            event_deadline.classList.add("event-deadline");
+            if (programme.end_date != null) {
+                const date = new Date(programme.end_date);
+                const format_date = date.toLocaleDateString("fr-FR", date_display_options);
+                event_deadline.textContent = "Ends on "+format_date;
+            }
+            else {
+                event_deadline.textContent = "No deadline";
+            }
+            const event_link = document.createElement("a");
+            event_link.classList.add("event-link");
+            if (programme.url == null) {
+                event_link.textContent = "No website";
+            }
+            else {
+                event_link.textContent = "Visit website";
+                event_link.href = programme.url;
+                event_link.target = "_blank";
+                event_link.rel = "noopener noreferrer";
+            }
+            const event_footer = document.createElement("div");
+            event_footer.classList.add("event-footer");
+            event_footer.append(event_link);
+            if (programme.slack_url != null && programme.slack_channel != null) {
+                const event_slack = document.createElement("a");
+                event_slack.classList.add("event-slack");
+                event_slack.href = programme.slack_url;
+                event_slack.textContent = `#${programme.slack_channel}`;
+                event_slack.target = "_blank";
+                event_slack.rel = "noopener noreferrer";
+                event_footer.append(event_slack);
+            }
+            const li = document.createElement("li");
+            li.classList.add("event-card");
+            li.append(event_header, event_description, event_deadline, event_footer);
+            list.append(li);
+        }
+    }
+} catch (error) {
+    console.error(error);
+    if (error instanceof SyntaxError) {
+        displayError("Invalid data received from the server");
+    } else if (error instanceof TypeError) {
+        displayError("Unable to connect to the server");
+    } else {
+        displayError("An unexpected error occurred");
+    }
+}
