@@ -1,3 +1,29 @@
+function createEventHeader(programme) {
+    const event_header = document.createElement("div");
+    event_header.classList.add("event-header");
+    const event_identity = document.createElement("div");
+    event_identity.classList.add("event-identity");
+    if (programme.logo_url != null) {
+        const event_logo = document.createElement("img");
+        event_logo.addEventListener("error", function() {
+            event_logo.remove();
+        });
+        event_logo.classList.add("event-logo");
+        event_logo.src = programme.logo_url;
+        event_logo.alt = "";
+        event_identity.append(event_logo);
+    }
+    const event_name = document.createElement("h2");
+    event_name.classList.add("event-title");
+    event_name.textContent = programme.name;
+    event_identity.append(event_name);
+    const event_status = document.createElement("span");
+    event_status.classList.add("event-status", `status-${programme.status}`);
+    event_status.textContent = programme.status;
+    event_header.append(event_identity, event_status);
+    return event_header
+}
+
 const list = document.querySelector("ul");
 
 function displayError(message) {
@@ -73,28 +99,7 @@ try {
             timeZone: "UTC"
         };
         for (const programme of programmes) {
-            const event_header = document.createElement("div");
-            event_header.classList.add("event-header");
-            const event_identity = document.createElement("div");
-            event_identity.classList.add("event-identity");
-            if (programme.logo_url != null) {
-                const event_logo = document.createElement("img");
-                event_logo.addEventListener("error", function() {
-                    event_logo.remove();
-                });
-                event_logo.classList.add("event-logo");
-                event_logo.src = programme.logo_url;
-                event_logo.alt = "";
-                event_identity.append(event_logo);
-            }
-            const event_name = document.createElement("h2");
-            event_name.classList.add("event-title");
-            event_name.textContent = programme.name;
-            event_identity.append(event_name);
-            const event_status = document.createElement("span");
-            event_status.classList.add("event-status", `status-${programme.status}`);
-            event_status.textContent = programme.status;
-            event_header.append(event_identity, event_status);
+            const event_header = createEventHeader(programme)
             const event_description = document.createElement("p");
             event_description.classList.add("event-description");
             event_description.textContent = programme.description ?? "No description available";
