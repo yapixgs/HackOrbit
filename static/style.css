@@ -35,7 +35,7 @@ h1 {
     display: block;
     width: 80%;
     max-width: 600px;
-    margin: 20px auto;
+    margin: 20px auto 10px;
     padding: 14px 20px;
     border-radius: 12px;
     background-color: var(--card-color);
@@ -50,6 +50,44 @@ h1 {
     border-color: var(--accent-color);
     outline: 2px solid var(--accent-color);
     outline-offset: 2px;
+}
+
+.search-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 80%;
+    max-width: 600px;
+    margin: 0 auto 30px;
+}
+
+.result-count {
+    color: var(--secondary-text-color);
+    font-size: 14px;
+}
+
+.reset-search {
+    background-color: var(--card-color);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: color var(--transition-duration) ease, border-color var(--transition-duration) ease;
+    padding: 8px 16px;
+}
+
+.no-element-found {
+    text-align: center;
+    font-size: 20px;
+    color: var(--secondary-text-color);
+    margin-top: 40px;
+}
+
+.reset-search:hover {
+    color: var(--accent-color);
+    border-color: var(--accent-color);
 }
 
 .event-card {
