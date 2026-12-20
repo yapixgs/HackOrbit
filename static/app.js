@@ -9,12 +9,16 @@ function displayError(message) {
 
 function filter_events() {
     const search_query = search_bar.value.trim().toLowerCase();
+    const filter_query = status_filter.value;
     const data = document.querySelectorAll(".event-card");
     let visible_count = 0;
     for (const card of data) {
+        const card_status = card.dataset.status;
         const title = card.querySelector(".event-title").textContent.trim().toLowerCase();
         const description = card.querySelector(".event-description").textContent.trim().toLowerCase();
-        if (title.includes(search_query) || description.includes(search_query)) {
+        const matches_search = (title.includes(search_query) || description.includes(search_query));
+        const matches_status = (filter_query === "all" || filter_query === card_status);
+        if (matches_search && matches_status) {
             card.style.display = "";
             visible_count++;
         } else {
@@ -41,9 +45,12 @@ no_element_found.textContent = "No programs found";
 search_info.after(no_element_found);
 no_element_found.hidden = true;
 
+const status_filter = document.querySelector("#status-filter");
 search_bar.addEventListener("input", filter_events);
+status_filter.addEventListener("change", filter_events);
 reset_search.addEventListener("click", function() {
     search_bar.value = "";
+    status_filter.value = "all";
     filter_events();
     search_bar.focus();
 });
@@ -126,6 +133,7 @@ try {
             }
             const li = document.createElement("li");
             li.classList.add("event-card");
+            li.dataset.status = programme.status;
             li.append(event_header, event_description, event_deadline, event_footer);
             list.append(li);
         }
