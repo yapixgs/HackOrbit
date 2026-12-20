@@ -7,20 +7,45 @@ function displayError(message) {
     document.body.append(message_erreur);
 }
 
-const search_bar = document.querySelector("#search-bar");
-
-search_bar.addEventListener("input", function () {
+function filter_events() {
     const search_query = search_bar.value.trim().toLowerCase();
     const data = document.querySelectorAll(".event-card");
+    let visible_count = 0;
     for (const card of data) {
         const title = card.querySelector(".event-title").textContent.trim().toLowerCase();
         const description = card.querySelector(".event-description").textContent.trim().toLowerCase();
         if (title.includes(search_query) || description.includes(search_query)) {
             card.style.display = "";
+            visible_count++;
         } else {
             card.style.display = "none";
         }
     }
+    result_count.textContent = `${visible_count} of ${data.length} programs`;
+    no_element_found.hidden = visible_count > 0 || data.length === 0;
+}
+
+const search_bar = document.querySelector("#search-bar");
+const search_info = document.createElement("div");
+search_info.classList.add("search-info");
+const result_count = document.createElement("span");
+result_count.classList.add("result-count");
+const reset_search = document.createElement("button");
+reset_search.classList.add("reset-search");
+reset_search.textContent = "Reset";
+search_info.append(result_count, reset_search);
+search_bar.after(search_info);
+const no_element_found = document.createElement("p");
+no_element_found.classList.add("no-element-found");
+no_element_found.textContent = "No programs found";
+search_info.after(no_element_found);
+no_element_found.hidden = true;
+
+search_bar.addEventListener("input", filter_events);
+reset_search.addEventListener("click", function() {
+    search_bar.value = "";
+    filter_events();
+    search_bar.focus();
 });
 
 const message_erreur = document.createElement("h2");
@@ -105,6 +130,8 @@ try {
             list.append(li);
         }
     }
+    filter_events();
+
 } catch (error) {
     console.error(error);
     if (error instanceof SyntaxError) {
