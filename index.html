@@ -78,10 +78,24 @@
                 else {
                     event_link.textContent = "Visit website";
                     event_link.href = programme.url;
+                    event_link.target = "_blank";
+                    event_link.rel = "noopener noreferrer";
+                }
+                const event_footer = document.createElement("div");
+                event_footer.classList.add("event-footer");
+                event_footer.append(event_link);
+                if (programme.slack_url != null && programme.slack_channel != null) {
+                    const event_slack = document.createElement("a");
+                    event_slack.classList.add("event-slack");
+                    event_slack.href = programme.slack_url;
+                    event_slack.textContent = `#${programme.slack_channel}`;
+                    event_slack.target = "_blank";
+                    event_slack.rel = "noopener noreferrer";
+                    event_footer.append(event_slack);
                 }
                 const li = document.createElement("li");
                 li.classList.add("event-card");
-                li.append(event_header, event_description, event_deadline, event_link);
+                li.append(event_header, event_description, event_deadline, event_footer);
                 list.append(li);
             }
         }
