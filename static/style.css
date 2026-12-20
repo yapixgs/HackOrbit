@@ -31,6 +31,27 @@ h1 {
     text-align: center;
 }
 
+#search-bar {
+    display: block;
+    width: 80%;
+    max-width: 600px;
+    margin: 20px auto;
+    padding: 14px 20px;
+    border-radius: 12px;
+    background-color: var(--card-color);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+    font-size: 16px;
+    box-sizing: border-box;
+    transition: border-color var(--transition-duration) ease;
+}
+
+#search-bar:focus {
+    border-color: var(--accent-color);
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+}
+
 .event-card {
     background-color: var(--card-color);
     padding: 20px;

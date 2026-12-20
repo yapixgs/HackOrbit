@@ -7,6 +7,12 @@ function displayError(message) {
     document.body.append(message_erreur);
 }
 
+const search_bar = document.querySelector("#search-bar");
+
+search_bar.addEventListener("input", function () {
+    console.log(search_bar.value);
+});
+
 const message_erreur = document.createElement("h2");
 try {
     const reponse = await fetch("/events");
