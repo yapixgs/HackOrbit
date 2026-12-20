@@ -10,7 +10,17 @@ function displayError(message) {
 const search_bar = document.querySelector("#search-bar");
 
 search_bar.addEventListener("input", function () {
-    console.log(search_bar.value);
+    const search_query = search_bar.value.trim().toLowerCase();
+    const data = document.querySelectorAll(".event-card");
+    for (const card of data) {
+        const title = card.querySelector(".event-title").textContent.trim().toLowerCase();
+        const description = card.querySelector(".event-description").textContent.trim().toLowerCase();
+        if (title.includes(search_query) || description.includes(search_query)) {
+            card.style.display = "";
+        } else {
+            card.style.display = "none";
+        }
+    }
 });
 
 const message_erreur = document.createElement("h2");
