@@ -1,3 +1,11 @@
+const date_display_options = {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    timeZone: "UTC"
+};
+
+
 function createEventHeader(programme) {
     const event_header = document.createElement("div");
     event_header.classList.add("event-header");
@@ -21,7 +29,67 @@ function createEventHeader(programme) {
     event_status.classList.add("event-status", `status-${programme.status}`);
     event_status.textContent = programme.status;
     event_header.append(event_identity, event_status);
-    return event_header
+    return event_header;
+}
+
+function createEventDescription(programme) {
+    const event_description = document.createElement("p");
+    event_description.classList.add("event-description");
+    event_description.textContent = programme.description ?? "No description available";
+    return event_description;
+}
+
+function createEventDeadline(programme) {
+    const event_deadline = document.createElement("p");
+    event_deadline.classList.add("event-deadline");
+    if (programme.end_date != null) {
+        const date = new Date(programme.end_date);
+        const format_date = date.toLocaleDateString("fr-FR", date_display_options);
+        event_deadline.textContent = "Ends on "+format_date;
+    }
+    else {
+        event_deadline.textContent = "No deadline";
+    }
+    return event_deadline;
+}
+
+function createEventFooter(programme) {
+    const event_link = document.createElement("a");
+    event_link.classList.add("event-link");
+    if (programme.url == null) {
+        event_link.textContent = "No website";
+    }
+    else {
+        event_link.textContent = "Visit website";
+        event_link.href = programme.url;
+        event_link.target = "_blank";
+        event_link.rel = "noopener noreferrer";
+    }
+    const event_footer = document.createElement("div");
+    event_footer.classList.add("event-footer");
+    event_footer.append(event_link);
+    if (programme.slack_url != null && programme.slack_channel != null) {
+        const event_slack = document.createElement("a");
+        event_slack.classList.add("event-slack");
+        event_slack.href = programme.slack_url;
+        event_slack.textContent = `#${programme.slack_channel}`;
+        event_slack.target = "_blank";
+        event_slack.rel = "noopener noreferrer";
+        event_footer.append(event_slack);
+    }
+    return event_footer;
+}
+
+function createEventCard(programme) {
+    const event_header = createEventHeader(programme);
+    const event_description = createEventDescription(programme);
+    const event_deadline = createEventDeadline(programme);
+    const event_footer = createEventFooter(programme);
+    const event_card = document.createElement("li");
+    event_card.classList.add("event-card");
+    event_card.dataset.status = programme.status;
+    event_card.append(event_header, event_description, event_deadline, event_footer);
+    return event_card;
 }
 
 const list = document.querySelector("ul");
@@ -92,55 +160,8 @@ try {
             message_erreur.append("No event available");
             document.body.append(message_erreur);
         }
-        const date_display_options = {
-            year: "numeric",
-            month: "2-digit",
-            day: "2-digit",
-            timeZone: "UTC"
-        };
         for (const programme of programmes) {
-            const event_header = createEventHeader(programme)
-            const event_description = document.createElement("p");
-            event_description.classList.add("event-description");
-            event_description.textContent = programme.description ?? "No description available";
-            const event_deadline = document.createElement("p");
-            event_deadline.classList.add("event-deadline");
-            if (programme.end_date != null) {
-                const date = new Date(programme.end_date);
-                const format_date = date.toLocaleDateString("fr-FR", date_display_options);
-                event_deadline.textContent = "Ends on "+format_date;
-            }
-            else {
-                event_deadline.textContent = "No deadline";
-            }
-            const event_link = document.createElement("a");
-            event_link.classList.add("event-link");
-            if (programme.url == null) {
-                event_link.textContent = "No website";
-            }
-            else {
-                event_link.textContent = "Visit website";
-                event_link.href = programme.url;
-                event_link.target = "_blank";
-                event_link.rel = "noopener noreferrer";
-            }
-            const event_footer = document.createElement("div");
-            event_footer.classList.add("event-footer");
-            event_footer.append(event_link);
-            if (programme.slack_url != null && programme.slack_channel != null) {
-                const event_slack = document.createElement("a");
-                event_slack.classList.add("event-slack");
-                event_slack.href = programme.slack_url;
-                event_slack.textContent = `#${programme.slack_channel}`;
-                event_slack.target = "_blank";
-                event_slack.rel = "noopener noreferrer";
-                event_footer.append(event_slack);
-            }
-            const li = document.createElement("li");
-            li.classList.add("event-card");
-            li.dataset.status = programme.status;
-            li.append(event_header, event_description, event_deadline, event_footer);
-            list.append(li);
+            list.append(createEventCard(programme));
         }
     }
     filter_events();
