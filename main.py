@@ -2,7 +2,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from catalog import get_catalogue
+from catalog import Event, get_catalogue
 
 app = FastAPI()
 
@@ -10,12 +10,12 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 
 
 @app.get("/")
-def main_page():
+def main_page() -> FileResponse:
     return FileResponse("index.html")
 
 
 @app.get("/events")
-def get_events():
+def get_events() -> list[Event]:
     catalogue = get_catalogue()
     if catalogue is None:
         raise HTTPException(

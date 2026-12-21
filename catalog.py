@@ -1,6 +1,9 @@
 from datetime import UTC, datetime
+from typing import Any
 
 import httpx
+
+type Event = dict[str, Any]
 
 ALLOWED_STATUSES = ("ongoing", "upcoming")
 YSWS_CATALOG_URL = (
@@ -14,7 +17,7 @@ STATUS_MAPPING = {
 }
 
 
-def format_date(date_to_parse, end_of_day=True):
+def format_date(date_to_parse: str | None, end_of_day: bool = True) -> datetime | None:
     if not isinstance(date_to_parse, str):
         return None
     try:
@@ -33,7 +36,7 @@ def format_date(date_to_parse, end_of_day=True):
     return final_date
 
 
-def fetch_catalogue(url):
+def fetch_catalogue(url: str) -> dict[str, Any] | None:
     try:
         response = httpx.get(url, timeout=10)
         response.raise_for_status()
@@ -42,7 +45,7 @@ def fetch_catalogue(url):
         return None
 
 
-def format_official_event(event):
+def format_official_event(event: dict[str, Any]) -> Event:
     formatted_official_event = {
         "id": event.get("id"),
         "slug": event.get("slug"),
@@ -62,7 +65,17 @@ def format_official_event(event):
     return formatted_official_event
 
 
-def format_legacy_event(event):
+def format_legacy_event(event: dict[str, Any]) -> Event:
+    status = event.get("status")
+    status = (
+        STATUS_MAPPING.get(status, "unknown") if isinstance(status, str) else "unknown"
+    )
+    slack_channel = event.get("slackChannel")
+    slack_channel = (
+        slack_channel.removeprefix("#")
+        if isinstance(slack_channel, str) and slack_channel
+        else None
+    )
     formatted_legacy_event = {
         "id": None,
         "slug": None,
@@ -71,20 +84,18 @@ def format_legacy_event(event):
         "url": event.get("website"),
         "start_date": None,
         "end_date": format_date(event.get("deadline")),
-        "status": STATUS_MAPPING.get(event.get("status"), "unknown"),
+        "status": status,
         "format": None,
         "project_types": [],
         "slack_url": event.get("slack"),
-        "slack_channel": event.get("slackChannel").removeprefix("#")
-        if event.get("slackChannel")
-        else None,
+        "slack_channel": slack_channel,
         "logo_url": None,
         "source": "legacy",
     }
     return formatted_legacy_event
 
 
-def remove_duplicate_events(events):
+def remove_duplicate_events(events: list[Event]) -> list[Event]:
     seen = set()
     unique_events = []
     for event in events:
@@ -96,7 +107,7 @@ def remove_duplicate_events(events):
     return unique_events
 
 
-def filter_events(events):
+def filter_events(events: list[Event]) -> list[Event]:
     filtered_events = []
     now = datetime.now(UTC)
     for event in events:
@@ -107,7 +118,7 @@ def filter_events(events):
     return filtered_events
 
 
-def get_all_events():
+def get_all_events() -> list[Event] | None:
     official_data = fetch_catalogue(HACKCLUB_EVENT_URL)
     legacy_data = fetch_catalogue(YSWS_CATALOG_URL)
     if official_data is None and legacy_data is None:
@@ -130,14 +141,14 @@ def get_all_events():
     return events
 
 
-def get_catalogue():
+def get_catalogue() -> list[Event] | None:
     data = get_all_events()
     if data is None:
         return None
     data = remove_duplicate_events(data)
     events = filter_events(data)
 
-    def date_events(sort_event):
+    def date_events(sort_event: Event) -> datetime:
         if sort_event["end_date"] is None:
             return datetime.max.replace(tzinfo=UTC)
         return sort_event["end_date"]
