@@ -1,14 +1,18 @@
-from datetime import *
+from datetime import UTC, datetime
+
 import httpx
 
 ALLOWED_STATUSES = ("ongoing", "upcoming")
-YSWS_CATALOG_URL = "https://raw.githubusercontent.com/hackclub/YSWS-Catalog/main/api.json"
+YSWS_CATALOG_URL = (
+    "https://raw.githubusercontent.com/hackclub/YSWS-Catalog/main/api.json"
+)
 HACKCLUB_EVENT_URL = "https://hackclub.com/api/v1/events"
 STATUS_MAPPING = {
-    "active" : "ongoing",
-    "upcoming" : "upcoming",
-    "ended" : "ended",
+    "active": "ongoing",
+    "upcoming": "upcoming",
+    "ended": "ended",
 }
+
 
 def format_date(date_to_parse, end_of_day=True):
     if not isinstance(date_to_parse, str):
@@ -23,18 +27,20 @@ def format_date(date_to_parse, end_of_day=True):
     if "T" not in date_to_parse and end_of_day:
         formatted_date = formatted_date.replace(hour=23, minute=59, second=59)
     if formatted_date.tzinfo is None:
-        final_date = formatted_date.replace(tzinfo=timezone.utc)
+        final_date = formatted_date.replace(tzinfo=UTC)
     else:
-        final_date = formatted_date.astimezone(timezone.utc)
+        final_date = formatted_date.astimezone(UTC)
     return final_date
+
 
 def fetch_catalogue(url):
     try:
         response = httpx.get(url, timeout=10)
         response.raise_for_status()
         return response.json()
-    except (httpx.HTTPError, ValueError):
+    except httpx.HTTPError, ValueError:
         return None
+
 
 def format_official_event(event):
     formatted_official_event = {
@@ -55,6 +61,7 @@ def format_official_event(event):
     }
     return formatted_official_event
 
+
 def format_legacy_event(event):
     formatted_legacy_event = {
         "id": None,
@@ -68,11 +75,14 @@ def format_legacy_event(event):
         "format": None,
         "project_types": [],
         "slack_url": event.get("slack"),
-        "slack_channel": event.get("slackChannel").removeprefix("#") if event.get("slackChannel") else None,
+        "slack_channel": event.get("slackChannel").removeprefix("#")
+        if event.get("slackChannel")
+        else None,
         "logo_url": None,
         "source": "legacy",
     }
     return formatted_legacy_event
+
 
 def remove_duplicate_events(events):
     seen = set()
@@ -85,14 +95,17 @@ def remove_duplicate_events(events):
         unique_events.append(event)
     return unique_events
 
+
 def filter_events(events):
     filtered_events = []
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     for event in events:
-        if event["status"] in ALLOWED_STATUSES:
-            if event["end_date"] is None or now <= event["end_date"]:
-                filtered_events.append(event)
+        if event["status"] in ALLOWED_STATUSES and (
+            event["end_date"] is None or now <= event["end_date"]
+        ):
+            filtered_events.append(event)
     return filtered_events
+
 
 def get_all_events():
     official_data = fetch_catalogue(HACKCLUB_EVENT_URL)
@@ -101,14 +114,21 @@ def get_all_events():
         return None
     events = []
     if official_data is not None:
-        official_data = [format_official_event(event) for event in official_data["data"]]
+        official_data = [
+            format_official_event(event) for event in official_data["data"]
+        ]
         events.extend(official_data)
     if legacy_data is not None:
-        limited_time_events = [format_legacy_event(event) for event in legacy_data["limitedTime"]]
-        indefinite_events = [format_legacy_event(event) for event in legacy_data["indefinite"]]
+        limited_time_events = [
+            format_legacy_event(event) for event in legacy_data["limitedTime"]
+        ]
+        indefinite_events = [
+            format_legacy_event(event) for event in legacy_data["indefinite"]
+        ]
         events.extend(limited_time_events)
         events.extend(indefinite_events)
     return events
+
 
 def get_catalogue():
     data = get_all_events()
@@ -116,9 +136,11 @@ def get_catalogue():
         return None
     data = remove_duplicate_events(data)
     events = filter_events(data)
+
     def date_events(sort_event):
         if sort_event["end_date"] is None:
-            return datetime.max.replace(tzinfo=timezone.utc)
+            return datetime.max.replace(tzinfo=UTC)
         return sort_event["end_date"]
+
     events.sort(key=date_events)
     return events
