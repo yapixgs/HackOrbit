@@ -1,5 +1,4 @@
 from datetime import *
-
 import httpx
 
 ALLOWED_STATUSES = ("ongoing", "upcoming")
