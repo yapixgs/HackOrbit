@@ -5,6 +5,14 @@ const dateDisplayOptions = {
     timeZone: "UTC"
 };
 
+const eventList = document.querySelector("ul");
+const searchBar = document.querySelector("#search-bar");
+const statusFilter = document.querySelector("#status-filter");
+
+const searchInfo = document.createElement("div");
+const resultCount = document.createElement("span");
+const resetSearch = document.createElement("button");
+const noResultsMessage = document.createElement("p");
 
 function createEventHeader(programme) {
     const eventHeader = document.createElement("div");
@@ -92,8 +100,6 @@ function createEventCard(programme) {
     return eventCard;
 }
 
-const eventList = document.querySelector("ul");
-
 function displayError(message) {
     const errorMessage = document.createElement("h2");
     console.error(message);
@@ -123,56 +129,60 @@ function filterEvents() {
     noResultsMessage.hidden = visibleCount > 0 || eventCards.length === 0;
 }
 
-const searchBar = document.querySelector("#search-bar");
-const searchInfo = document.createElement("div");
-searchInfo.classList.add("search-info");
-const resultCount = document.createElement("span");
-resultCount.classList.add("result-count");
-const resetSearch = document.createElement("button");
-resetSearch.classList.add("reset-search");
-resetSearch.textContent = "Reset";
-searchInfo.append(resultCount, resetSearch);
-searchBar.after(searchInfo);
-const noResultsMessage = document.createElement("p");
-noResultsMessage.classList.add("no-element-found");
-noResultsMessage.textContent = "No programs found";
-searchInfo.after(noResultsMessage);
-noResultsMessage.hidden = true;
+function setupSearchUI() {
+    searchInfo.classList.add("search-info");
+    resultCount.classList.add("result-count");
+    resetSearch.classList.add("reset-search");
+    resetSearch.textContent = "Reset";
+    searchInfo.append(resultCount, resetSearch);
+    searchBar.after(searchInfo);
+    noResultsMessage.classList.add("no-element-found");
+    noResultsMessage.textContent = "No programs found";
+    searchInfo.after(noResultsMessage);
+    noResultsMessage.hidden = true;
+}
 
-const statusFilter = document.querySelector("#status-filter");
-searchBar.addEventListener("input", filterEvents);
-statusFilter.addEventListener("change", filterEvents);
-resetSearch.addEventListener("click", function() {
-    searchBar.value = "";
-    statusFilter.value = "all";
-    filterEvents();
-    searchBar.focus();
-});
+function setupEventListeners() {
+    searchBar.addEventListener("input", filterEvents);
+    statusFilter.addEventListener("change", filterEvents);
+    resetSearch.addEventListener("click", function() {
+        searchBar.value = "";
+        statusFilter.value = "all";
+        filterEvents();
+        searchBar.focus();
+    });
+}
 
-const errorMessage = document.createElement("h2");
-try {
-    const response = await fetch("/events");
-    if (!response.ok) {
-        displayError("Event catalogue temporarily unavailable");
-    } else {
-        const programmes = await response.json();
-        if (programmes.length === 0) {
-            errorMessage.append("No event available");
-            document.body.append(errorMessage);
+async function loadEvents() {
+    const errorMessage = document.createElement("h2");
+    try {
+        const response = await fetch("/events");
+        if (!response.ok) {
+            displayError("Event catalogue temporarily unavailable");
+        } else {
+            const programmes = await response.json();
+            if (programmes.length === 0) {
+                errorMessage.append("No event available");
+                document.body.append(errorMessage);
+            }
+            for (const programme of programmes) {
+                eventList.append(createEventCard(programme));
+            }
         }
-        for (const programme of programmes) {
-            eventList.append(createEventCard(programme));
-        }
-    }
-    filterEvents();
+        filterEvents();
 
-} catch (error) {
-    console.error(error);
-    if (error instanceof SyntaxError) {
-        displayError("Invalid data received from the server");
-    } else if (error instanceof TypeError) {
-        displayError("Unable to connect to the server");
-    } else {
-        displayError("An unexpected error occurred");
+    } catch (error) {
+        console.error(error);
+        if (error instanceof SyntaxError) {
+            displayError("Invalid data received from the server");
+        } else if (error instanceof TypeError) {
+            displayError("Unable to connect to the server");
+        } else {
+            displayError("An unexpected error occurred");
+        }
     }
 }
+
+setupSearchUI();
+setupEventListeners();
+await loadEvents();
