@@ -1,0 +1,117 @@
+/* Event card */
+.event-card {
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    background-color: var(--card-color);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    box-shadow: 0 4px 10px 0 rgba(0, 0, 0, 0.30);
+    transition: transform var(--transition-duration) ease, border-color var(--transition-duration) ease, box-shadow var(--transition-duration) ease;
+}
+
+.event-card:hover {
+    border-color: var(--accent-color);
+    box-shadow: 0 8px 20px 0 rgba(236, 55, 80, 0.25);
+    transform: translateY(-5px);
+}
+
+/* Header and identity */
+.event-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.event-identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.event-logo {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+.event-title {
+    margin: 0;
+    color: var(--text-color);
+    font-size: 22px;
+}
+
+/* Status badges */
+.event-status {
+    align-self: flex-start;
+    flex-shrink: 0;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    text-transform: capitalize;
+}
+
+.status-ongoing {
+    background-color: var(--status-ongoing-background-color);
+    color: var(--status-ongoing-text-color);
+}
+
+.status-upcoming {
+    background-color: var(--status-upcoming-background-color);
+    color: var(--status-upcoming-text-color);
+}
+
+/* Description and deadline */
+.event-description {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    margin: 0 0 16px 0;
+    color: var(--text-color);
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.event-deadline {
+    margin: 0 0 20px 0;
+    color: var(--secondary-text-color);
+    font-size: 14px;
+}
+
+/* Footer and links */
+.event-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: auto;
+}
+
+.event-link {
+    color: var(--accent-color);
+    font-size: 16px;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.event-link:hover {
+    text-decoration: underline;
+}
+
+.event-slack {
+    color: var(--slack-link-color);
+    font-size: 14px;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.event-slack:hover {
+    text-decoration: underline;
+}
