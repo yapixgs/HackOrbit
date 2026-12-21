@@ -11,11 +11,13 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 
 @app.get("/")
 def main_page() -> FileResponse:
+    """Serve the main HTML page of the dashboard."""
     return FileResponse("index.html")
 
 
 @app.get("/events")
 def get_events() -> list[Event]:
+    """Return the event catalogue or raise an HTTP 503 error if unavailable."""
     catalogue = get_catalogue()
     if catalogue is None:
         raise HTTPException(

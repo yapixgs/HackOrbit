@@ -18,6 +18,7 @@ STATUS_MAPPING = {
 
 
 def format_date(date_to_parse: str | None, end_of_day: bool = True) -> datetime | None:
+    """Convert a date string to a UTC datetime or return None if invalid."""
     if not isinstance(date_to_parse, str):
         return None
     try:
@@ -37,6 +38,7 @@ def format_date(date_to_parse: str | None, end_of_day: bool = True) -> datetime 
 
 
 def fetch_catalogue(url: str) -> dict[str, Any] | None:
+    """Fetch JSON data from the given URL or return None on failure."""
     try:
         response = httpx.get(url, timeout=10)
         response.raise_for_status()
@@ -46,6 +48,7 @@ def fetch_catalogue(url: str) -> dict[str, Any] | None:
 
 
 def format_official_event(event: dict[str, Any]) -> Event:
+    """Normalize an official event to the common event format."""
     formatted_official_event = {
         "id": event.get("id"),
         "slug": event.get("slug"),
@@ -66,6 +69,7 @@ def format_official_event(event: dict[str, Any]) -> Event:
 
 
 def format_legacy_event(event: dict[str, Any]) -> Event:
+    """Normalize a legacy event to the common event format."""
     status = event.get("status")
     status = (
         STATUS_MAPPING.get(status, "unknown") if isinstance(status, str) else "unknown"
@@ -96,6 +100,7 @@ def format_legacy_event(event: dict[str, Any]) -> Event:
 
 
 def remove_duplicate_events(events: list[Event]) -> list[Event]:
+    """Remove duplicate events and keep the first occurrence of each name."""
     seen = set()
     unique_events = []
     for event in events:
@@ -108,6 +113,7 @@ def remove_duplicate_events(events: list[Event]) -> list[Event]:
 
 
 def filter_events(events: list[Event]) -> list[Event]:
+    """Keep ongoing and upcoming events that have not expired."""
     filtered_events = []
     now = datetime.now(UTC)
     for event in events:
@@ -119,6 +125,7 @@ def filter_events(events: list[Event]) -> list[Event]:
 
 
 def get_all_events() -> list[Event] | None:
+    """Fetch and merge events from both sources, returning None if both fail."""
     official_data = fetch_catalogue(HACKCLUB_EVENT_URL)
     legacy_data = fetch_catalogue(YSWS_CATALOG_URL)
     if official_data is None and legacy_data is None:
@@ -142,6 +149,12 @@ def get_all_events() -> list[Event] | None:
 
 
 def get_catalogue() -> list[Event] | None:
+    """Remove duplicates, filter events and sort them by deadline.
+
+    Official events take precedence over legacy events with the same name.
+    Events without a deadline are placed last.
+    Return None if both sources are unavailable.
+    """
     data = get_all_events()
     if data is None:
         return None
@@ -149,6 +162,7 @@ def get_catalogue() -> list[Event] | None:
     events = filter_events(data)
 
     def date_events(sort_event: Event) -> datetime:
+        """Return the sorting key based on the event deadline."""
         if sort_event["end_date"] is None:
             return datetime.max.replace(tzinfo=UTC)
         return sort_event["end_date"]
