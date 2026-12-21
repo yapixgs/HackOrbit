@@ -1,8 +1,11 @@
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
+from unittest.mock import Mock
 
+import httpx
 import pytest
 
+import catalog
 from catalog import (
     filter_events,
     format_date,
@@ -125,3 +128,94 @@ def test_filter_events(
     event["end_date"] = end_date
     events = filter_events([event])
     assert len(events) == expected
+
+
+def test_get_all_events_both_sources_unavailable(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(catalog, "fetch_catalogue", lambda url: None)
+    assert catalog.get_all_events() is None
+
+
+@pytest.mark.parametrize("source", ["official", "legacy"])
+def test_get_all_events_one_source_available(
+    monkeypatch: pytest.MonkeyPatch,
+    sample_official_event: dict[str, Any],
+    sample_legacy_event: dict[str, Any],
+    source: str,
+) -> None:
+    responses = {
+        "official": {catalog.HACKCLUB_EVENT_URL: {"data": [sample_official_event]}},
+        "legacy": {
+            catalog.YSWS_CATALOG_URL: {
+                "limitedTime": [sample_legacy_event],
+                "indefinite": [],
+            }
+        },
+    }
+    monkeypatch.setattr(catalog, "fetch_catalogue", responses[source].get)
+    events = catalog.get_all_events()
+    assert events is not None
+    assert len(events) == 1
+    assert events[0]["source"] == source
+    assert events[0]["status"] == "ongoing"
+
+
+@pytest.mark.parametrize("status", ["ongoing", "ended"])
+def test_catalogue_prioritizes_official_before_filtering(
+    monkeypatch: pytest.MonkeyPatch, status: str
+) -> None:
+    responses = {
+        catalog.HACKCLUB_EVENT_URL: {"data": [{"name": "Orbit", "status": status}]},
+        catalog.YSWS_CATALOG_URL: {
+            "limitedTime": [{"name": " ORBIT ", "status": "active"}],
+            "indefinite": [{"name": "Open", "status": "active"}],
+        },
+    }
+    monkeypatch.setattr(catalog, "fetch_catalogue", responses.__getitem__)
+    events = catalog.get_catalogue()
+    assert events is not None
+    expected = [("Open", "legacy")]
+    if status == "ongoing":
+        expected.insert(0, ("Orbit", "official"))
+    assert [(e["name"], e["source"]) for e in events] == expected
+
+
+def test_catalogue_sorts_deadlines(monkeypatch: pytest.MonkeyPatch) -> None:
+    soon = datetime.now(UTC) + timedelta(days=1)
+    later = soon + timedelta(days=1)
+    events = [
+        {"name": "Open", "status": "ongoing", "end_date": None},
+        {"name": "Late", "status": "ongoing", "end_date": later},
+        {"name": "Early", "status": "ongoing", "end_date": soon},
+    ]
+    monkeypatch.setattr(catalog, "get_all_events", lambda: events)
+    result = catalog.get_catalogue()
+    assert result is not None
+    assert [e["name"] for e in result] == ["Early", "Late", "Open"]
+
+
+@pytest.mark.parametrize(
+    "status, body, expected",
+    [(200, '{"data":[]}', {"data": []}), (503, "{}", None), (200, "invalid", None)],
+)
+def test_fetch_catalogue(
+    monkeypatch: pytest.MonkeyPatch,
+    status: int,
+    body: str,
+    expected: dict[str, Any] | None,
+) -> None:
+    url = catalog.HACKCLUB_EVENT_URL
+    response = httpx.Response(status, text=body, request=httpx.Request("GET", url))
+    fake_get = Mock(return_value=response)
+    monkeypatch.setattr("catalog.httpx.get", fake_get)
+
+    assert catalog.fetch_catalogue(url) == expected
+    fake_get.assert_called_once_with(url, timeout=10)
+
+
+def test_fetch_catalogue_timeout(monkeypatch: pytest.MonkeyPatch) -> None:
+    fake_get = Mock(side_effect=httpx.ReadTimeout("Request timed out"))
+    monkeypatch.setattr("catalog.httpx.get", fake_get)
+
+    assert catalog.fetch_catalogue(catalog.HACKCLUB_EVENT_URL) is None
