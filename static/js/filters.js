@@ -1,5 +1,6 @@
 const searchBar = document.querySelector("#search-bar");
 const statusFilter = document.querySelector("#status-filter");
+const filters = document.querySelector(".filters");
 
 const searchInfo = document.createElement("div");
 const resultCount = document.createElement("span");
@@ -34,7 +35,7 @@ export function setupSearchUI() {
     resetSearch.classList.add("reset-search");
     resetSearch.textContent = "Reset";
     searchInfo.append(resultCount, resetSearch);
-    searchBar.after(searchInfo);
+    filters.after(searchInfo);
     noResultsMessage.classList.add("no-element-found");
     noResultsMessage.textContent = "No programs found";
     searchInfo.after(noResultsMessage);
