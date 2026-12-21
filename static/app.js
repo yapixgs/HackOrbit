@@ -1,4 +1,4 @@
-const date_display_options = {
+const dateDisplayOptions = {
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
@@ -7,164 +7,164 @@ const date_display_options = {
 
 
 function createEventHeader(programme) {
-    const event_header = document.createElement("div");
-    event_header.classList.add("event-header");
-    const event_identity = document.createElement("div");
-    event_identity.classList.add("event-identity");
+    const eventHeader = document.createElement("div");
+    eventHeader.classList.add("event-header");
+    const eventIdentity = document.createElement("div");
+    eventIdentity.classList.add("event-identity");
     if (programme.logo_url != null) {
-        const event_logo = document.createElement("img");
-        event_logo.addEventListener("error", function() {
-            event_logo.remove();
+        const eventLogo = document.createElement("img");
+        eventLogo.addEventListener("error", function() {
+            eventLogo.remove();
         });
-        event_logo.classList.add("event-logo");
-        event_logo.src = programme.logo_url;
-        event_logo.alt = "";
-        event_identity.append(event_logo);
+        eventLogo.classList.add("event-logo");
+        eventLogo.src = programme.logo_url;
+        eventLogo.alt = "";
+        eventIdentity.append(eventLogo);
     }
-    const event_name = document.createElement("h2");
-    event_name.classList.add("event-title");
-    event_name.textContent = programme.name;
-    event_identity.append(event_name);
-    const event_status = document.createElement("span");
-    event_status.classList.add("event-status", `status-${programme.status}`);
-    event_status.textContent = programme.status;
-    event_header.append(event_identity, event_status);
-    return event_header;
+    const eventName = document.createElement("h2");
+    eventName.classList.add("event-title");
+    eventName.textContent = programme.name;
+    eventIdentity.append(eventName);
+    const eventStatus = document.createElement("span");
+    eventStatus.classList.add("event-status", `status-${programme.status}`);
+    eventStatus.textContent = programme.status;
+    eventHeader.append(eventIdentity, eventStatus);
+    return eventHeader;
 }
 
 function createEventDescription(programme) {
-    const event_description = document.createElement("p");
-    event_description.classList.add("event-description");
-    event_description.textContent = programme.description ?? "No description available";
-    return event_description;
+    const eventDescription = document.createElement("p");
+    eventDescription.classList.add("event-description");
+    eventDescription.textContent = programme.description ?? "No description available";
+    return eventDescription;
 }
 
 function createEventDeadline(programme) {
-    const event_deadline = document.createElement("p");
-    event_deadline.classList.add("event-deadline");
+    const eventDeadline = document.createElement("p");
+    eventDeadline.classList.add("event-deadline");
     if (programme.end_date != null) {
         const date = new Date(programme.end_date);
-        const format_date = date.toLocaleDateString("fr-FR", date_display_options);
-        event_deadline.textContent = "Ends on "+format_date;
+        const formattedDate = date.toLocaleDateString("fr-FR", dateDisplayOptions);
+        eventDeadline.textContent = "Ends on "+formattedDate;
     }
     else {
-        event_deadline.textContent = "No deadline";
+        eventDeadline.textContent = "No deadline";
     }
-    return event_deadline;
+    return eventDeadline;
 }
 
 function createEventFooter(programme) {
-    const event_link = document.createElement("a");
-    event_link.classList.add("event-link");
+    const eventLink = document.createElement("a");
+    eventLink.classList.add("event-link");
     if (programme.url == null) {
-        event_link.textContent = "No website";
+        eventLink.textContent = "No website";
     }
     else {
-        event_link.textContent = "Visit website";
-        event_link.href = programme.url;
-        event_link.target = "_blank";
-        event_link.rel = "noopener noreferrer";
+        eventLink.textContent = "Visit website";
+        eventLink.href = programme.url;
+        eventLink.target = "_blank";
+        eventLink.rel = "noopener noreferrer";
     }
-    const event_footer = document.createElement("div");
-    event_footer.classList.add("event-footer");
-    event_footer.append(event_link);
+    const eventFooter = document.createElement("div");
+    eventFooter.classList.add("event-footer");
+    eventFooter.append(eventLink);
     if (programme.slack_url != null && programme.slack_channel != null) {
-        const event_slack = document.createElement("a");
-        event_slack.classList.add("event-slack");
-        event_slack.href = programme.slack_url;
-        event_slack.textContent = `#${programme.slack_channel}`;
-        event_slack.target = "_blank";
-        event_slack.rel = "noopener noreferrer";
-        event_footer.append(event_slack);
+        const eventSlack = document.createElement("a");
+        eventSlack.classList.add("event-slack");
+        eventSlack.href = programme.slack_url;
+        eventSlack.textContent = `#${programme.slack_channel}`;
+        eventSlack.target = "_blank";
+        eventSlack.rel = "noopener noreferrer";
+        eventFooter.append(eventSlack);
     }
-    return event_footer;
+    return eventFooter;
 }
 
 function createEventCard(programme) {
-    const event_header = createEventHeader(programme);
-    const event_description = createEventDescription(programme);
-    const event_deadline = createEventDeadline(programme);
-    const event_footer = createEventFooter(programme);
-    const event_card = document.createElement("li");
-    event_card.classList.add("event-card");
-    event_card.dataset.status = programme.status;
-    event_card.append(event_header, event_description, event_deadline, event_footer);
-    return event_card;
+    const eventHeader = createEventHeader(programme);
+    const eventDescription = createEventDescription(programme);
+    const eventDeadline = createEventDeadline(programme);
+    const eventFooter = createEventFooter(programme);
+    const eventCard = document.createElement("li");
+    eventCard.classList.add("event-card");
+    eventCard.dataset.status = programme.status;
+    eventCard.append(eventHeader, eventDescription, eventDeadline, eventFooter);
+    return eventCard;
 }
 
-const list = document.querySelector("ul");
+const eventList = document.querySelector("ul");
 
 function displayError(message) {
-    const message_erreur = document.createElement("h2");
+    const errorMessage = document.createElement("h2");
     console.error(message);
-    message_erreur.append(message);
-    document.body.append(message_erreur);
+    errorMessage.append(message);
+    document.body.append(errorMessage);
 }
 
-function filter_events() {
-    const search_query = search_bar.value.trim().toLowerCase();
-    const filter_query = status_filter.value;
-    const data = document.querySelectorAll(".event-card");
-    let visible_count = 0;
-    for (const card of data) {
-        const card_status = card.dataset.status;
+function filterEvents() {
+    const searchQuery = searchBar.value.trim().toLowerCase();
+    const selectedStatus = statusFilter.value;
+    const eventCards = document.querySelectorAll(".event-card");
+    let visibleCount = 0;
+    for (const card of eventCards) {
+        const cardStatus = card.dataset.status;
         const title = card.querySelector(".event-title").textContent.trim().toLowerCase();
         const description = card.querySelector(".event-description").textContent.trim().toLowerCase();
-        const matches_search = (title.includes(search_query) || description.includes(search_query));
-        const matches_status = (filter_query === "all" || filter_query === card_status);
-        if (matches_search && matches_status) {
+        const matchesSearch = (title.includes(searchQuery) || description.includes(searchQuery));
+        const matchesStatus = (selectedStatus === "all" || selectedStatus === cardStatus);
+        if (matchesSearch && matchesStatus) {
             card.style.display = "";
-            visible_count++;
+            visibleCount++;
         } else {
             card.style.display = "none";
         }
     }
-    result_count.textContent = `${visible_count} of ${data.length} programs`;
-    no_element_found.hidden = visible_count > 0 || data.length === 0;
+    resultCount.textContent = `${visibleCount} of ${eventCards.length} programs`;
+    noResultsMessage.hidden = visibleCount > 0 || eventCards.length === 0;
 }
 
-const search_bar = document.querySelector("#search-bar");
-const search_info = document.createElement("div");
-search_info.classList.add("search-info");
-const result_count = document.createElement("span");
-result_count.classList.add("result-count");
-const reset_search = document.createElement("button");
-reset_search.classList.add("reset-search");
-reset_search.textContent = "Reset";
-search_info.append(result_count, reset_search);
-search_bar.after(search_info);
-const no_element_found = document.createElement("p");
-no_element_found.classList.add("no-element-found");
-no_element_found.textContent = "No programs found";
-search_info.after(no_element_found);
-no_element_found.hidden = true;
+const searchBar = document.querySelector("#search-bar");
+const searchInfo = document.createElement("div");
+searchInfo.classList.add("search-info");
+const resultCount = document.createElement("span");
+resultCount.classList.add("result-count");
+const resetSearch = document.createElement("button");
+resetSearch.classList.add("reset-search");
+resetSearch.textContent = "Reset";
+searchInfo.append(resultCount, resetSearch);
+searchBar.after(searchInfo);
+const noResultsMessage = document.createElement("p");
+noResultsMessage.classList.add("no-element-found");
+noResultsMessage.textContent = "No programs found";
+searchInfo.after(noResultsMessage);
+noResultsMessage.hidden = true;
 
-const status_filter = document.querySelector("#status-filter");
-search_bar.addEventListener("input", filter_events);
-status_filter.addEventListener("change", filter_events);
-reset_search.addEventListener("click", function() {
-    search_bar.value = "";
-    status_filter.value = "all";
-    filter_events();
-    search_bar.focus();
+const statusFilter = document.querySelector("#status-filter");
+searchBar.addEventListener("input", filterEvents);
+statusFilter.addEventListener("change", filterEvents);
+resetSearch.addEventListener("click", function() {
+    searchBar.value = "";
+    statusFilter.value = "all";
+    filterEvents();
+    searchBar.focus();
 });
 
-const message_erreur = document.createElement("h2");
+const errorMessage = document.createElement("h2");
 try {
-    const reponse = await fetch("/events");
-    if (!reponse.ok) {
+    const response = await fetch("/events");
+    if (!response.ok) {
         displayError("Event catalogue temporarily unavailable");
     } else {
-        const programmes = await reponse.json();
+        const programmes = await response.json();
         if (programmes.length === 0) {
-            message_erreur.append("No event available");
-            document.body.append(message_erreur);
+            errorMessage.append("No event available");
+            document.body.append(errorMessage);
         }
         for (const programme of programmes) {
-            list.append(createEventCard(programme));
+            eventList.append(createEventCard(programme));
         }
     }
-    filter_events();
+    filterEvents();
 
 } catch (error) {
     console.error(error);
