@@ -1,9 +1,29 @@
+import { isFavorite, toggleFavorite } from "./favorites.js";
+
 const dateDisplayOptions = {
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
     timeZone: "UTC",
 };
+
+function createFavoriteButton(programme) {
+    const favoriteButton = document.createElement("button");
+    favoriteButton.classList.add("favorite-button");
+    favoriteButton.type = "button";
+    favoriteButton.setAttribute("aria-label", `Favorite ${programme.name}`);
+    function updateFavoriteButton() {
+        const favorite = isFavorite(programme.name);
+        favoriteButton.textContent = favorite ? "★" : "☆";
+        favoriteButton.setAttribute("aria-pressed", String(favorite));
+    }
+    updateFavoriteButton();
+    favoriteButton.addEventListener("click", function () {
+        toggleFavorite(programme.name);
+        updateFavoriteButton();
+    });
+    return favoriteButton;
+}
 
 function createEventHeader(programme) {
     const eventHeader = document.createElement("div");
@@ -23,7 +43,7 @@ function createEventHeader(programme) {
     const eventName = document.createElement("h2");
     eventName.classList.add("event-title");
     eventName.textContent = programme.name;
-    eventIdentity.append(eventName);
+    eventIdentity.append(eventName, createFavoriteButton(programme));
     const eventStatus = document.createElement("span");
     eventStatus.classList.add("event-status", `status-${programme.status}`);
     eventStatus.textContent = programme.status;
@@ -51,6 +71,7 @@ function createEventDeadline(programme) {
     return eventDeadline;
 }
 
+/** @param {{ url?: string | null, slack_url?: string | null, slack_channel?: string | null }} programme */
 function createEventFooter(programme) {
     const eventLink = document.createElement("a");
     eventLink.classList.add("event-link");

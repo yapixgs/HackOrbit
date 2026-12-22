@@ -4,7 +4,7 @@ import { fetchEvents, ApiError } from "./api.js";
 import { sortEvents } from "./sort.js";
 
 const eventList = document.querySelector("ul");
-const sortOrder = document.querySelector("#sort-order")
+const sortOrder = document.querySelector("#sort-order");
 
 function displayError(message) {
     const errorMessage = document.createElement("h2");
@@ -14,7 +14,7 @@ function displayError(message) {
 }
 
 function renderEvents(programmes) {
-    eventList.replaceChildren()
+    eventList.replaceChildren();
     for (const programme of programmes) {
         eventList.append(createEventCard(programme));
     }
@@ -30,11 +30,11 @@ async function loadEvents() {
             errorMessage.append("No event available");
             document.body.append(errorMessage);
         }
-        renderEvents(programmes)
-        sortOrder.addEventListener("change", function() {
-            const sortedProgrammes = sortEvents([...programmes], sortOrder.value)
-            renderEvents(sortedProgrammes)
-        })
+        renderEvents(programmes);
+        sortOrder.addEventListener("change", function () {
+            const sortedProgrammes = sortEvents([...programmes], sortOrder.value);
+            renderEvents(sortedProgrammes);
+        });
     } catch (error) {
         console.error(error);
         if (error instanceof SyntaxError) {

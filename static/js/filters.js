@@ -2,7 +2,7 @@ const searchBar = document.querySelector("#search-bar");
 const statusFilter = document.querySelector("#status-filter");
 const filters = document.querySelector(".filters");
 const typeFilter = document.querySelector("#type-filter");
-const sortOrder = document.querySelector("#sort-order")
+const sortOrder = document.querySelector("#sort-order");
 
 const searchInfo = document.createElement("div");
 const resultCount = document.createElement("span");

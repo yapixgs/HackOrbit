@@ -49,6 +49,30 @@
     font-size: 22px;
 }
 
+/* Favorite button */
+.favorite-button {
+    flex-shrink: 0;
+    padding: 4px;
+    background: transparent;
+    border: none;
+    color: var(--secondary-text-color);
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+        color var(--transition-duration) ease,
+        transform var(--transition-duration) ease;
+}
+
+.favorite-button:hover {
+    color: var(--favorite-color);
+    transform: scale(1.2);
+}
+
+.favorite-button[aria-pressed="true"] {
+    color: var(--favorite-color);
+}
+
 /* Status badges */
 .event-status {
     align-self: flex-start;
