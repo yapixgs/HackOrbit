@@ -1,3 +1,5 @@
+import { isFavorite } from "./favorites.js";
+
 const searchBar = document.querySelector("#search-bar");
 const statusFilter = document.querySelector("#status-filter");
 const filters = document.querySelector(".filters");
@@ -8,6 +10,8 @@ const searchInfo = document.createElement("div");
 const resultCount = document.createElement("span");
 const resetSearch = document.createElement("button");
 const noResultsMessage = document.createElement("p");
+const favoritesLabel = document.createElement("label");
+const favoritesOnly = document.createElement("input");
 
 function getProjectTypes(programmes) {
     const projectTypes = new Set();
@@ -33,6 +37,7 @@ export function filterEvents() {
     const searchQuery = searchBar.value.trim().toLowerCase();
     const selectedStatus = statusFilter.value;
     const selectedType = typeFilter.value;
+    const showFavoritesOnly = favoritesOnly.checked;
     const eventCards = document.querySelectorAll(".event-card");
     let visibleCount = 0;
     for (const card of eventCards) {
@@ -46,7 +51,8 @@ export function filterEvents() {
         const matchesSearch = title.includes(searchQuery) || description.includes(searchQuery);
         const matchesStatus = selectedStatus === "all" || selectedStatus === cardStatus;
         const matchesType = selectedType === "all" || cardTypes.includes(selectedType);
-        if (matchesSearch && matchesStatus && matchesType) {
+        const matchesFavorite = !showFavoritesOnly || isFavorite(title);
+        if (matchesSearch && matchesStatus && matchesType && matchesFavorite) {
             card.style.display = "";
             visibleCount++;
         } else {
@@ -59,10 +65,13 @@ export function filterEvents() {
 
 export function setupSearchUI() {
     searchInfo.classList.add("search-info");
+    favoritesOnly.type = "checkbox";
+    favoritesLabel.classList.add("favorites-label");
+    favoritesLabel.append(favoritesOnly, "Favorites only");
     resultCount.classList.add("result-count");
     resetSearch.classList.add("reset-search");
     resetSearch.textContent = "Reset";
-    searchInfo.append(resultCount, resetSearch);
+    searchInfo.append(resultCount, favoritesLabel, resetSearch);
     filters.after(searchInfo);
     noResultsMessage.classList.add("no-element-found");
     noResultsMessage.textContent = "No programs found";
@@ -74,10 +83,13 @@ export function setupEventListeners() {
     searchBar.addEventListener("input", filterEvents);
     statusFilter.addEventListener("change", filterEvents);
     typeFilter.addEventListener("change", filterEvents);
+    favoritesOnly.addEventListener("change", filterEvents);
+    document.addEventListener("favoritesChanged", filterEvents);
     resetSearch.addEventListener("click", function () {
         searchBar.value = "";
         statusFilter.value = "all";
         typeFilter.value = "all";
+        favoritesOnly.checked = false;
         sortOrder.value = "deadline-asc";
         sortOrder.dispatchEvent(new Event("change"));
         searchBar.focus();

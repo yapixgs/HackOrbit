@@ -21,6 +21,7 @@ function createFavoriteButton(programme) {
     favoriteButton.addEventListener("click", function () {
         toggleFavorite(programme.name);
         updateFavoriteButton();
+        document.dispatchEvent(new Event("favoritesChanged"));
     });
     return favoriteButton;
 }
