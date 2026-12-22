@@ -87,6 +87,7 @@ export function createEventCard(programme) {
     const eventCard = document.createElement("li");
     eventCard.classList.add("event-card");
     eventCard.dataset.status = programme.status;
+    eventCard.dataset.projectTypes = JSON.stringify(programme.project_types ?? []);
     eventCard.append(eventHeader, eventDescription, eventDeadline, eventFooter);
     return eventCard;
 }

@@ -1,5 +1,5 @@
 import {createEventCard} from "./cards.js";
-import {filterEvents, setupSearchUI, setupEventListeners} from "./filters.js";
+import {filterEvents, setupSearchUI, setupEventListeners, populateTypeFilter} from "./filters.js";
 import {fetchEvents, ApiError} from "./api.js";
 
 const eventList = document.querySelector("ul");
@@ -15,6 +15,7 @@ async function loadEvents() {
     const errorMessage = document.createElement("h2");
     try {
         const programmes = await fetchEvents();
+        populateTypeFilter(programmes);
         if (programmes.length === 0) {
             errorMessage.append("No event available");
             document.body.append(errorMessage);
