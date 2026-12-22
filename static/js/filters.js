@@ -2,6 +2,7 @@ const searchBar = document.querySelector("#search-bar");
 const statusFilter = document.querySelector("#status-filter");
 const filters = document.querySelector(".filters");
 const typeFilter = document.querySelector("#type-filter");
+const sortOrder = document.querySelector("#sort-order")
 
 const searchInfo = document.createElement("div");
 const resultCount = document.createElement("span");
@@ -77,7 +78,8 @@ export function setupEventListeners() {
         searchBar.value = "";
         statusFilter.value = "all";
         typeFilter.value = "all";
-        filterEvents();
+        sortOrder.value = "deadline-asc";
+        sortOrder.dispatchEvent(new Event("change"));
         searchBar.focus();
     });
 }
