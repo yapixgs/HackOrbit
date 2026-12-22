@@ -1,0 +1,31 @@
+{
+  "name": "hackclub-dashboard",
+  "version": "1.0.0",
+  "description": "A simple and unified Hack Club dashboard.",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yapixgs/Hackclub-dashboard.git"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/yapixgs/Hackclub-dashboard/issues"
+  },
+  "homepage": "https://github.com/yapixgs/Hackclub-dashboard#readme",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "html-validate": "^11.30.0",
+    "prettier": "^3.10.3",
+    "stylelint": "^18.2.0",
+    "stylelint-config-standard": "^41.1.0"
+  }
+}

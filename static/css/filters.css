@@ -8,19 +8,14 @@
 }
 
 /* Shared input styles */
-#search-bar, .filters select {
+#search-bar,
+.filters select {
     background-color: var(--card-color);
     border: 1px solid var(--border-color);
     border-radius: 12px;
     color: var(--text-color);
     font-size: 16px;
     transition: border-color var(--transition-duration) ease;
-}
-
-#search-bar:focus, .filters select:focus {
-    border-color: var(--accent-color);
-    outline: 2px solid var(--accent-color);
-    outline-offset: 2px;
 }
 
 /* Search bar */
@@ -44,6 +39,13 @@
 
 .filters select:hover {
     border-color: var(--accent-color);
+}
+
+#search-bar:focus,
+.filters select:focus {
+    border-color: var(--accent-color);
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
 }
 
 /* Search information */
@@ -70,7 +72,9 @@
     font-family: inherit;
     font-size: 14px;
     cursor: pointer;
-    transition: color var(--transition-duration) ease, border-color var(--transition-duration) ease;
+    transition:
+        color var(--transition-duration) ease,
+        border-color var(--transition-duration) ease;
 }
 
 .reset-search:hover {
@@ -87,11 +91,13 @@
 }
 
 /* Responsive */
-@media (max-width: 600px) {
+@media (width <= 600px) {
     .filters {
         flex-direction: column;
     }
-    .filters, .search-info {
+
+    .filters,
+    .search-info {
         width: 95%;
     }
 }

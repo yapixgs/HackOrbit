@@ -38,10 +38,13 @@ export function filterEvents() {
         const cardStatus = card.dataset.status;
         const cardTypes = JSON.parse(card.dataset.projectTypes);
         const title = card.querySelector(".event-title").textContent.trim().toLowerCase();
-        const description = card.querySelector(".event-description").textContent.trim().toLowerCase();
-        const matchesSearch = (title.includes(searchQuery) || description.includes(searchQuery));
-        const matchesStatus = (selectedStatus === "all" || selectedStatus === cardStatus);
-        const matchesType = (selectedType === "all" || cardTypes.includes(selectedType));
+        const description = card
+            .querySelector(".event-description")
+            .textContent.trim()
+            .toLowerCase();
+        const matchesSearch = title.includes(searchQuery) || description.includes(searchQuery);
+        const matchesStatus = selectedStatus === "all" || selectedStatus === cardStatus;
+        const matchesType = selectedType === "all" || cardTypes.includes(selectedType);
         if (matchesSearch && matchesStatus && matchesType) {
             card.style.display = "";
             visibleCount++;
@@ -70,7 +73,7 @@ export function setupEventListeners() {
     searchBar.addEventListener("input", filterEvents);
     statusFilter.addEventListener("change", filterEvents);
     typeFilter.addEventListener("change", filterEvents);
-    resetSearch.addEventListener("click", function() {
+    resetSearch.addEventListener("click", function () {
         searchBar.value = "";
         statusFilter.value = "all";
         typeFilter.value = "all";

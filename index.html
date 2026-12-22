@@ -1,28 +1,39 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <link rel="stylesheet" href="static/css/style.css">
-    <link rel="stylesheet" href="static/css/cards.css">
-    <link rel="stylesheet" href="static/css/filters.css">
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HackOrbit</title>
-    <script type="module" src="static/js/app.js"></script>
-</head>
+    <head>
+        <link rel="stylesheet" href="static/css/style.css" />
+        <link rel="stylesheet" href="static/css/cards.css" />
+        <link rel="stylesheet" href="static/css/filters.css" />
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>HackOrbit</title>
+        <script type="module" src="static/js/app.js"></script>
+    </head>
 
-<body>
-    <h1>HackOrbit</h1>
-    <div class="filters">
-        <input type="search" id="search-bar" placeholder="Search programs..." aria-label="Search programs">
-        <select id="status-filter" aria-label="Filter by status">
-            <option value="all">All programs</option>
-            <option value="ongoing">Ongoing</option>
-            <option value="upcoming">Upcoming</option>
-        </select>
-        <select id="type-filter" aria-label="Filter by project type">
-            <option value="all">All types</option>
-        </select>
-    </div>
-    <ul></ul>
-</body>
+    <body>
+        <h1>HackOrbit</h1>
+        <div class="filters">
+            <input
+                type="search"
+                id="search-bar"
+                placeholder="Search programs..."
+                aria-label="Search programs"
+            />
+            <select id="status-filter" aria-label="Filter by status">
+                <option value="all">All programs</option>
+                <option value="ongoing">Ongoing</option>
+                <option value="upcoming">Upcoming</option>
+            </select>
+            <select id="type-filter" aria-label="Filter by project type">
+                <option value="all">All types</option>
+            </select>
+            <select id="sort-order" aria-label="Sort programs">
+                <option value="deadline-asc">Deadline ↑</option>
+                <option value="deadline-desc">Deadline ↓</option>
+                <option value="name-asc">Name A-Z</option>
+                <option value="name-desc">Name Z-A</option>
+            </select>
+        </div>
+        <ul></ul>
+    </body>
 </html>

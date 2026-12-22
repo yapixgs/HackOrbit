@@ -2,7 +2,7 @@ const dateDisplayOptions = {
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
-    timeZone: "UTC"
+    timeZone: "UTC",
 };
 
 function createEventHeader(programme) {
@@ -12,7 +12,7 @@ function createEventHeader(programme) {
     eventIdentity.classList.add("event-identity");
     if (programme.logo_url != null) {
         const eventLogo = document.createElement("img");
-        eventLogo.addEventListener("error", function() {
+        eventLogo.addEventListener("error", function () {
             eventLogo.remove();
         });
         eventLogo.classList.add("event-logo");
@@ -44,9 +44,8 @@ function createEventDeadline(programme) {
     if (programme.end_date != null) {
         const date = new Date(programme.end_date);
         const formattedDate = date.toLocaleDateString("fr-FR", dateDisplayOptions);
-        eventDeadline.textContent = "Ends on "+formattedDate;
-    }
-    else {
+        eventDeadline.textContent = "Ends on " + formattedDate;
+    } else {
         eventDeadline.textContent = "No deadline";
     }
     return eventDeadline;
@@ -57,8 +56,7 @@ function createEventFooter(programme) {
     eventLink.classList.add("event-link");
     if (programme.url == null) {
         eventLink.textContent = "No website";
-    }
-    else {
+    } else {
         eventLink.textContent = "Visit website";
         eventLink.href = programme.url;
         eventLink.target = "_blank";

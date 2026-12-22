@@ -1,6 +1,6 @@
-import {createEventCard} from "./cards.js";
-import {filterEvents, setupSearchUI, setupEventListeners, populateTypeFilter} from "./filters.js";
-import {fetchEvents, ApiError} from "./api.js";
+import { createEventCard } from "./cards.js";
+import { filterEvents, setupSearchUI, setupEventListeners, populateTypeFilter } from "./filters.js";
+import { fetchEvents, ApiError } from "./api.js";
 
 const eventList = document.querySelector("ul");
 
